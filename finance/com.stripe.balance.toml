@@ -1,0 +1,39 @@
+[meta]
+description = "Proves available Stripe account balance. Requires a Stripe secret key."
+author      = "stela-protocol"
+tested_at   = "2026-05-27"
+category    = "finance"
+
+name              = "com.stripe.balance"
+url               = "https://api.stripe.com/v1/balance"
+method            = "GET"
+claim_description = "Proves available Stripe account balance and currency. Requires a Stripe secret key supplied via the Auth Token field (plain extraction — no ZK value guarantee)"
+full_reveal       = false
+
+[[headers]]
+name  = "User-Agent"
+value = "stela-prover/0.1"
+
+# Explicitly disable content-encoding so the received TLS transcript
+# is plain UTF-8 JSON — required for regex extraction in MPC mode.
+[[headers]]
+name  = "Accept-Encoding"
+value = "identity"
+
+# Mask the Stripe secret key in the TLS transcript so the notary never sees it.
+[[redact_patterns]]
+label   = "auth_token"
+pattern = "Authorization: Bearer [^\\r\\n]+"
+
+# Extract the first available balance amount (in the currency's smallest unit,
+# e.g. cents for USD).  Equivalent to JSONPath $.available[0].amount.
+[[extractions]]
+label         = "available_amount"
+regex         = "\"amount\"\\s*:\\s*(\\d+)"
+capture_group = 1
+
+# Extract the currency code (ISO 4217, lowercase).
+[[extractions]]
+label         = "currency"
+regex         = "\"currency\"\\s*:\\s*\"([a-z]{3})\""
+capture_group = 1

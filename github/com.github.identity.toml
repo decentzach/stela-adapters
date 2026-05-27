@@ -1,0 +1,54 @@
+[meta]
+description = "Proves ownership of a GitHub account via a personal access token."
+author      = "stela-protocol"
+tested_at   = "2026-05-27"
+category    = "github"
+
+name              = "com.github.identity"
+url               = "https://api.github.com/user"
+method            = "GET"
+claim_description = "Proves ownership of a GitHub account. Requires a personal access token (classic) or fine-grained token with read access supplied via the Auth Token field. The extracted login is the account the token belongs to — it cannot be faked without owning the token (plain extraction — no ZK value guarantee)"
+full_reveal       = false
+
+[[headers]]
+name  = "Accept"
+value = "application/vnd.github+json"
+
+[[headers]]
+name  = "X-GitHub-Api-Version"
+value = "2022-11-28"
+
+[[headers]]
+name  = "User-Agent"
+value = "stela-prover/0.1"
+
+# Explicitly disable content-encoding so the received TLS transcript
+# is plain UTF-8 JSON — required for regex extraction in MPC mode.
+[[headers]]
+name  = "Accept-Encoding"
+value = "identity"
+
+# Mask the bearer token in the TLS transcript so the notary never sees it.
+# The user's token is only ever in the sent bytes (private by TLS construction).
+[[redact_patterns]]
+label   = "auth_token"
+pattern = "Authorization: Bearer [^\\r\\n]+"
+
+# Extract the canonical login. This is the account that owns the token —
+# ownership cannot be spoofed without possessing a valid token for that account.
+[[extractions]]
+label         = "login"
+regex         = "\"login\"\\s*:\\s*\"([^\"]+)\""
+capture_group = 1
+
+# Extract public repository count.
+[[extractions]]
+label         = "public_repos"
+regex         = "\"public_repos\"\\s*:\\s*(\\d+)"
+capture_group = 1
+
+# Extract follower count.
+[[extractions]]
+label         = "followers"
+regex         = "\"followers\"\\s*:\\s*(\\d+)"
+capture_group = 1

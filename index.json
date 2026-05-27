@@ -1,0 +1,51 @@
+[
+  {
+    "name": "com.github.identity",
+    "category": "github",
+    "description": "Proves ownership of a GitHub account via a personal access token.",
+    "author": "stela-protocol",
+    "raw_url": "https://raw.githubusercontent.com/decentzach/stela-adapters/main/github/com.github.identity.toml"
+  },
+  {
+    "name": "com.github.profile",
+    "category": "github",
+    "description": "Proves a GitHub profile exists with its public stats (no ownership proof).",
+    "author": "stela-protocol",
+    "raw_url": "https://raw.githubusercontent.com/decentzach/stela-adapters/main/github/com.github.profile.toml"
+  },
+  {
+    "name": "com.github.commits",
+    "category": "github",
+    "description": "Proves the latest commit SHA for a given GitHub repository.",
+    "author": "stela-protocol",
+    "raw_url": "https://raw.githubusercontent.com/decentzach/stela-adapters/main/github/com.github.commits.toml"
+  },
+  {
+    "name": "com.github.org-member",
+    "category": "github",
+    "description": "Proves membership in a GitHub organization. Requires a token with read:org scope.",
+    "author": "stela-protocol",
+    "raw_url": "https://raw.githubusercontent.com/decentzach/stela-adapters/main/github/com.github.org-member.toml"
+  },
+  {
+    "name": "com.stripe.balance",
+    "category": "finance",
+    "description": "Proves available Stripe account balance. Requires a Stripe secret key.",
+    "author": "stela-protocol",
+    "raw_url": "https://raw.githubusercontent.com/decentzach/stela-adapters/main/finance/com.stripe.balance.toml"
+  },
+  {
+    "name": "com.twitter.identity",
+    "category": "social",
+    "description": "Proves ownership of a Twitter/X account via OAuth 2.0 user access token.",
+    "author": "stela-protocol",
+    "raw_url": "https://raw.githubusercontent.com/decentzach/stela-adapters/main/social/com.twitter.identity.toml"
+  },
+  {
+    "name": "com.twitter.profile",
+    "category": "social",
+    "description": "Proves a Twitter/X profile exists with its public stats (no ownership proof).",
+    "author": "stela-protocol",
+    "raw_url": "https://raw.githubusercontent.com/decentzach/stela-adapters/main/social/com.twitter.profile.toml"
+  }
+]

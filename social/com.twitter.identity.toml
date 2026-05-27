@@ -1,0 +1,54 @@
+[meta]
+description = "Proves ownership of a Twitter/X account via OAuth 2.0 user access token."
+author      = "stela-protocol"
+tested_at   = "2026-05-27"
+category    = "social"
+
+name              = "com.twitter.identity"
+url               = "https://api.twitter.com/2/users/me?user.fields=public_metrics"
+method            = "GET"
+claim_description = "Proves ownership of a Twitter/X account. Requires an OAuth 2.0 user access token (not an app-only Bearer token) supplied via the Auth Token field. The extracted username is the account the token belongs to — it cannot be faked without owning the token (plain extraction — no ZK value guarantee)"
+full_reveal       = false
+
+[[headers]]
+name  = "Accept"
+value = "application/json"
+
+[[headers]]
+name  = "User-Agent"
+value = "stela-prover/0.1"
+
+# Explicitly disable content-encoding so the received TLS transcript
+# is plain UTF-8 JSON — required for regex extraction in MPC mode.
+[[headers]]
+name  = "Accept-Encoding"
+value = "identity"
+
+# Mask the bearer token in the TLS transcript so the notary never sees it.
+[[redact_patterns]]
+label   = "auth_token"
+pattern = "Authorization: Bearer [^\\r\\n]+"
+
+# Extract the numeric Twitter user ID.
+[[extractions]]
+label         = "twitter_id"
+regex         = "\"id\"\\s*:\\s*\"(\\d+)\""
+capture_group = 1
+
+# Extract the display name.
+[[extractions]]
+label         = "name"
+regex         = "\"name\"\\s*:\\s*\"([^\"]+)\""
+capture_group = 1
+
+# Extract the handle (username). This is the account the token belongs to.
+[[extractions]]
+label         = "username"
+regex         = "\"username\"\\s*:\\s*\"([^\"]+)\""
+capture_group = 1
+
+# Extract follower count from public_metrics.
+[[extractions]]
+label         = "followers_count"
+regex         = "\"followers_count\"\\s*:\\s*(\\d+)"
+capture_group = 1

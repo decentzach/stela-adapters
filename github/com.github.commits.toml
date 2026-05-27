@@ -1,0 +1,45 @@
+[meta]
+description = "Proves the latest commit SHA for a given GitHub repository."
+author      = "stela-protocol"
+tested_at   = "2026-05-27"
+category    = "github"
+
+name              = "com.github.commits"
+url               = "https://api.github.com/repos/{owner}/{repo}/commits?per_page=1"
+method            = "GET"
+claim_description = "Proves the latest commit SHA for {owner}/{repo} on GitHub (plain extraction — no ZK value guarantee)"
+full_reveal       = false
+
+[[headers]]
+name  = "Accept"
+value = "application/vnd.github+json"
+
+[[headers]]
+name  = "X-GitHub-Api-Version"
+value = "2022-11-28"
+
+[[headers]]
+name  = "User-Agent"
+value = "stela-prover/0.1"
+
+# Explicitly disable content-encoding so the received TLS transcript
+# is plain UTF-8 JSON — required for regex extraction in MPC mode.
+[[headers]]
+name  = "Accept-Encoding"
+value = "identity"
+
+# Mask any Authorization bearer token in the TLS transcript so the notary
+# never sees live credentials.  The sent bytes (which include the raw token
+# if the user adds one) are never revealed to the notary regardless.
+[[redact_patterns]]
+label   = "auth_token"
+pattern = "Authorization: Bearer [^\\r\\n]+"
+
+# Extract the latest commit SHA-1 from the JSON response.
+# The first "sha" key in the GitHub Commits API response is always the
+# top-level commit SHA (not a tree or parent SHA).
+# Equivalent to JSONPath $.[0].sha — no ZK guarantee on the extracted value.
+[[extractions]]
+label         = "commit_sha"
+regex         = "\"sha\"\\s*:\\s*\"([0-9a-f]{40})\""
+capture_group = 1

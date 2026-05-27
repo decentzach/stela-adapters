@@ -1,0 +1,47 @@
+[meta]
+description = "Proves membership in a GitHub organization. Requires a token with read:org scope."
+author      = "stela-protocol"
+tested_at   = "2026-05-27"
+category    = "github"
+
+name              = "com.github.org-member"
+url               = "https://api.github.com/orgs/{org}/memberships/{username}"
+method            = "GET"
+claim_description = "Proves {username} is a member of the {org} GitHub organization. Requires an auth token with the read:org scope (plain extraction — no ZK value guarantee)"
+full_reveal       = false
+
+[[headers]]
+name  = "Accept"
+value = "application/vnd.github+json"
+
+[[headers]]
+name  = "X-GitHub-Api-Version"
+value = "2022-11-28"
+
+[[headers]]
+name  = "User-Agent"
+value = "stela-prover/0.1"
+
+# Explicitly disable content-encoding so the received TLS transcript
+# is plain UTF-8 JSON — required for regex extraction in MPC mode.
+[[headers]]
+name  = "Accept-Encoding"
+value = "identity"
+
+# Mask any Authorization bearer token in the TLS transcript so the notary
+# never sees live credentials.
+[[redact_patterns]]
+label   = "auth_token"
+pattern = "Authorization: Bearer [^\\r\\n]+"
+
+# Extract membership state: "active" or "pending".
+[[extractions]]
+label         = "state"
+regex         = "\"state\"\\s*:\\s*\"([^\"]+)\""
+capture_group = 1
+
+# Extract membership role: "member" or "maintainer".
+[[extractions]]
+label         = "role"
+regex         = "\"role\"\\s*:\\s*\"([^\"]+)\""
+capture_group = 1

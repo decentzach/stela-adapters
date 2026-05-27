@@ -1,0 +1,65 @@
+name: Validate Adapters
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**/*.toml'
+      - 'index.json'
+  pull_request:
+    paths:
+      - '**/*.toml'
+      - 'index.json'
+
+jobs:
+  validate:
+    name: Validate adapter TOML files
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout stela-adapters
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: stelad-validate
+
+      - name: Build stelad
+        run: |
+          git clone --depth=1 https://github.com/decentzach/stela.git /tmp/stela
+          cd /tmp/stela
+          cargo build --release -p stelad
+          echo "/tmp/stela/target/release" >> "$GITHUB_PATH"
+
+      - name: Validate all adapter TOML files
+        run: |
+          set -euo pipefail
+          PASS=0; FAIL=0
+          while IFS= read -r -d '' toml_file; do
+            echo "── Validating $toml_file …"
+            if stelad adapter validate "$toml_file"; then
+              echo "   ✓ OK"
+              PASS=$((PASS + 1))
+            else
+              echo "   ✗ FAILED"
+              FAIL=$((FAIL + 1))
+            fi
+          done < <(find . -name '*.toml' -not -path './.git/*' -print0)
+          echo ""
+          echo "Results: $PASS passed, $FAIL failed"
+          [ "$FAIL" -eq 0 ]
+
+      - name: Verify index.json references all TOML files
+        run: |
+          set -euo pipefail
+          TOML_COUNT=$(find . -name '*.toml' -not -path './.git/*' | wc -l | tr -d ' ')
+          INDEX_COUNT=$(python3 -c "import json,sys; print(len(json.load(open('index.json'))))")
+          echo "TOML files: $TOML_COUNT  |  index.json entries: $INDEX_COUNT"
+          [ "$TOML_COUNT" -eq "$INDEX_COUNT" ] || {
+            echo "ERROR: index.json entry count does not match .toml file count"
+            exit 1
+          }

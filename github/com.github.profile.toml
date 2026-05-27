@@ -1,0 +1,53 @@
+[meta]
+description = "Proves a GitHub profile exists with its public stats (no ownership proof)."
+author      = "stela-protocol"
+tested_at   = "2026-05-27"
+category    = "github"
+
+name              = "com.github.profile"
+url               = "https://api.github.com/users/{username}"
+method            = "GET"
+claim_description = "Proves a GitHub profile exists with its public stats. Does NOT prove account ownership — use com.github.identity for that. Useful for proving org or public account stats without credentials (plain extraction — no ZK value guarantee)"
+full_reveal       = false
+
+[[headers]]
+name  = "Accept"
+value = "application/vnd.github+json"
+
+[[headers]]
+name  = "X-GitHub-Api-Version"
+value = "2022-11-28"
+
+[[headers]]
+name  = "User-Agent"
+value = "stela-prover/0.1"
+
+# Explicitly disable content-encoding so the received TLS transcript
+# is plain UTF-8 JSON — required for regex extraction in MPC mode.
+[[headers]]
+name  = "Accept-Encoding"
+value = "identity"
+
+# Mask any Authorization bearer token in the TLS transcript so the notary
+# never sees live credentials.
+[[redact_patterns]]
+label   = "auth_token"
+pattern = "Authorization: Bearer [^\\r\\n]+"
+
+# Extract the canonical login (lowercased username as stored by GitHub).
+[[extractions]]
+label         = "login"
+regex         = "\"login\"\\s*:\\s*\"([^\"]+)\""
+capture_group = 1
+
+# Extract public repository count.
+[[extractions]]
+label         = "public_repos"
+regex         = "\"public_repos\"\\s*:\\s*(\\d+)"
+capture_group = 1
+
+# Extract follower count.
+[[extractions]]
+label         = "followers"
+regex         = "\"followers\"\\s*:\\s*(\\d+)"
+capture_group = 1

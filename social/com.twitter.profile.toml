@@ -1,0 +1,60 @@
+[meta]
+description = "Proves a Twitter/X profile exists with its public stats (no ownership proof)."
+author      = "stela-protocol"
+tested_at   = "2026-05-27"
+category    = "social"
+
+name              = "com.twitter.profile"
+url               = "https://api.twitter.com/2/users/by/username/{username}?user.fields=public_metrics,verified"
+method            = "GET"
+claim_description = "Proves a Twitter/X profile exists with its public stats. Does NOT prove account ownership — use com.twitter.identity for that. Requires an app-level OAuth 2.0 Bearer token via the Auth Token field (plain extraction — no ZK value guarantee)"
+full_reveal       = false
+
+[[headers]]
+name  = "Accept"
+value = "application/json"
+
+[[headers]]
+name  = "User-Agent"
+value = "stela-prover/0.1"
+
+# Explicitly disable content-encoding so the received TLS transcript
+# is plain UTF-8 JSON — required for regex extraction in MPC mode.
+[[headers]]
+name  = "Accept-Encoding"
+value = "identity"
+
+# Mask the Bearer token in the TLS transcript so the notary never sees it.
+[[redact_patterns]]
+label   = "auth_token"
+pattern = "Authorization: Bearer [^\\r\\n]+"
+
+# Extract the numeric Twitter user ID.
+[[extractions]]
+label         = "twitter_id"
+regex         = "\"id\"\\s*:\\s*\"(\\d+)\""
+capture_group = 1
+
+# Extract the display name.
+[[extractions]]
+label         = "name"
+regex         = "\"name\"\\s*:\\s*\"([^\"]+)\""
+capture_group = 1
+
+# Extract the handle (username).
+[[extractions]]
+label         = "username"
+regex         = "\"username\"\\s*:\\s*\"([^\"]+)\""
+capture_group = 1
+
+# Extract the follower count from public_metrics.
+[[extractions]]
+label         = "followers_count"
+regex         = "\"followers_count\"\\s*:\\s*(\\d+)"
+capture_group = 1
+
+# Extract verified status (Twitter Blue / paid verification badge).
+[[extractions]]
+label         = "verified"
+regex         = "\"verified\"\\s*:\\s*(true|false)"
+capture_group = 1
